@@ -1,0 +1,28 @@
+---
+- name: Configure auditd with Ansible
+  hosts: localhost
+  become: yes
+  tasks:
+
+    - name: Ensure auditd is installed
+      apt:
+        name: auditd
+        state: present
+        update_cache: yes
+
+    - name: Ensure auditd service is running
+      service:
+        name: auditd
+        state: started
+        enabled: yes
+
+    - name: Add basic audit rule for monitoring /etc/passwd
+      lineinfile:
+        path: /etc/audit/rules.d/audit.rules
+        line: "-w /etc/passwd -p wa -k passwd_changes"
+        create: yes
+
+    - name: Restart auditd service to apply rules
+      service:
+        name: auditd
+        state: restarted
